@@ -553,9 +553,11 @@ function fillCountryFilter(){
 /* ── SORT / FILTER / RENDER ── */
 window.sortBy = k => { sort = { key:k, dir: sort.key===k ? -sort.dir : 1 }; render(); };
 
-const isNewCountry = (cc, now) => {
-  const first = firstSeenByCc.get(cc);
-  return first !== undefined && now - first <= NEW_COUNTRY_DAYS * DAY_MS;
+// Only the trial that introduced the country gets the badge, not every later one.
+const isNewCountry = (d, now) => {
+  const first = firstSeenByCc.get(d.cc);
+  return first !== undefined && d.start === first &&
+         now - first <= NEW_COUNTRY_DAYS * DAY_MS;
 };
 
 window.render = () => {
@@ -606,7 +608,7 @@ window.render = () => {
       <td class="hide-s">${d.start ? esc(fmt(d.end)) : "—"}</td>
       <td class="cc col-cc${d.cc && !d.ccIp ? " guess" : ""}">${d.cc
         ? `${esc(d.country)}<span class="code">${esc(d.cc)}</span>${d.ccIp ? ""
-            : `<span class="src">locale</span>`}${isNewCountry(d.cc, now)
+            : `<span class="src">locale</span>`}${isNewCountry(d, now)
             ? `<span class="new">New</span>` : ""}`
         : "—"}</td>
       <td>${d.status === "expired" ? "0" : d.days}</td>
